@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: apple-pricelist-api
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      # Optionally override the detected JSON file path inside container
+      # - PRICELIST_JSON_PATH=/app/pricelist/json/YourFile.json
+    ports:
+      - "3000:3000"
+    volumes:
+      # Mount local pricelist data read-only so the app can auto-detect newest JSON
+      - ./pricelist:/app/pricelist:ro
+    restart: unless-stopped
+    healthcheck:
+      # Use Node's built-in fetch to probe /health
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  ngrok:
+    image: ngrok/ngrok:alpine
+    container_name: apple-pricelist-ngrok
+    depends_on:
+      - api
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    command: ["http", "api:3000", "--log=stdout"]
+    ports:
+      - "4040:4040" # ngrok web inspector
+    restart: unless-stopped
+    profiles: ["tunnel"]
