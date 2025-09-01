@@ -8,7 +8,6 @@ import path from 'path';
 
 import itemsRouter from './routes/items.js';
 import { loadPriceList } from './pricelistService.js';
-import fs from 'fs/promises';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -63,13 +62,21 @@ async function resolveDataFile() {
     withStats.sort((a, b) => b.mtime - a.mtime || b.file.localeCompare(a.file));
     return withStats[0].file;
   } catch (e) {
-    // Fallback to previous hardcoded path for backward compatibility
-    return path.join(__dirname, '..', 'pricelist', 'json', 'Price_List_Sweden_L597287A-en_GB-9_2025-07-09.json');
+    // No directory or files found
+    return null;
   }
 }
 
 const dataFile = await resolveDataFile();
-await loadPriceList(dataFile);
+if (dataFile) {
+  try {
+    await loadPriceList(dataFile);
+  } catch (e) {
+    console.error('Failed to load price list:', e.message);
+  }
+} else {
+  console.warn('No price list JSON found. Start with empty dataset. Set PRICELIST_JSON_PATH or mount pricelist/json.');
+}
 
 const port = process.env.PORT || 3000;
 app.listen(port, () => {

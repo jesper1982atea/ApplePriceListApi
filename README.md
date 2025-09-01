@@ -22,11 +22,13 @@ Build image:
 docker build -t apple-pricelist-api .
 ```
 
-Run (mount local price data read-only, optional):
+Run (mount local price data read-only recommended):
 ```bash
-docker run --rm -p 3000:3000 apple-pricelist-api
+docker run --rm -p 3000:3000 -v $PWD/pricelist:/app/pricelist:ro apple-pricelist-api
 # or specify a custom file
 # docker run --rm -p 3000:3000 -e PRICELIST_JSON_PATH=/data/prices.json -v $PWD/pricelist/json:/data:ro apple-pricelist-api
+
+# If you don't mount any JSON, the API starts with an empty dataset and shows a warning.
 ```
 
 ## ngrok (expose public URL)

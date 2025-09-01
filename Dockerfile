@@ -13,7 +13,6 @@ RUN npm ci --omit=dev
 
 # Copy source
 COPY src ./src
-COPY pricelist ./pricelist
 
 # Expose port
 EXPOSE 3000
