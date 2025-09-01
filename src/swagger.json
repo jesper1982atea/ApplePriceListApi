@@ -1,0 +1,323 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Price List API",
+    "version": "0.2.0",
+    "description": "REST API för att söka i Apples prislista. Sök på artikelnummer (Part Number) och få pris/produktinformation tillbaka."
+  },
+  "servers": [
+    { "url": "http://localhost:3000", "description": "Lokal utveckling" }
+  ],
+  "tags": [
+    { "name": "Items", "description": "Prislista och sök på artikelnummer" },
+    { "name": "Health", "description": "Hälsokontroll" }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Hälsokontroll",
+        "responses": {
+          "200": {
+            "description": "Tjänsten svarar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "status": { "type": "string", "example": "ok" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/items": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "Lista en sammanfattning av artiklar",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "default": 50, "maximum": 500 },
+            "description": "Antal poster att returnera (max 500)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sammanfattande lista",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": { "type": "array", "items": { "$ref": "#/components/schemas/ItemSummary" } },
+                    "count": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/items/categories": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "Lista kategorier med antal artiklar",
+        "responses": {
+          "200": {
+            "description": "Kategorilista",
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "categories": { "type": "array", "items": { "$ref": "#/components/schemas/CategoryCount" } } } } } }
+          }
+        }
+      }
+    },
+    "/api/items/category/{category}": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "Lista artiklar i viss kategori",
+        "parameters": [
+          { "name": "category", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50, "maximum": 500 } }
+        ],
+        "responses": { "200": { "description": "Artiklar", "content": { "application/json": { "schema": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/ItemSummary" } } } } } } } }
+      }
+    },
+    "/api/items/search": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "Fritextsökning i beskrivning",
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string" }, "example": "iPhone 16" },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50, "maximum": 500 } }
+        ],
+        "responses": { "200": { "description": "Träffar", "content": { "application/json": { "schema": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/ItemSummary" } } } } } } } }
+      }
+    },
+    "/api/items/filter/price": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "Filtrera på pris (ALP Inc/Ex VAT)",
+        "parameters": [
+          { "name": "minInc", "in": "query", "schema": { "type": "number" } },
+          { "name": "maxInc", "in": "query", "schema": { "type": "number" } },
+          { "name": "minEx", "in": "query", "schema": { "type": "number" } },
+          { "name": "maxEx", "in": "query", "schema": { "type": "number" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 100, "maximum": 500 } }
+        ],
+        "responses": { "200": { "description": "Filtrerade artiklar", "content": { "application/json": { "schema": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/ItemSummary" } } } } } } } }
+      }
+    },
+    "/api/items/filter/weight": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "Filtrera på vikt (kg)",
+        "parameters": [
+          { "name": "minKg", "in": "query", "schema": { "type": "number" } },
+          { "name": "maxKg", "in": "query", "schema": { "type": "number" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 100, "maximum": 500 } }
+        ],
+        "responses": { "200": { "description": "Filtrerade artiklar", "content": { "application/json": { "schema": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/ItemSummary" } } } } } } } }
+      }
+    },
+    "/api/items/filter/dimensions": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "Filtrera på mått (cm)",
+        "parameters": [
+          { "name": "minLength", "in": "query", "schema": { "type": "number" } },
+          { "name": "maxLength", "in": "query", "schema": { "type": "number" } },
+          { "name": "minWidth", "in": "query", "schema": { "type": "number" } },
+          { "name": "maxWidth", "in": "query", "schema": { "type": "number" } },
+          { "name": "minHeight", "in": "query", "schema": { "type": "number" } },
+          { "name": "maxHeight", "in": "query", "schema": { "type": "number" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 100, "maximum": 500 } }
+        ],
+        "responses": { "200": { "description": "Filtrerade artiklar", "content": { "application/json": { "schema": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/ItemSummary" } } } } } } } }
+      }
+    },
+    "/api/items/price/stats": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "Prisstatistik (globalt eller per kategori)",
+        "parameters": [ { "name": "category", "in": "query", "schema": { "type": "string" } } ],
+        "responses": { "200": { "description": "Statistik", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PriceStats" } } } } }
+      }
+    },
+    "/api/items/lookup/by-upc": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "Hitta via UPC/EAN",
+        "parameters": [ { "name": "upc", "in": "query", "required": true, "schema": { "type": "string" } } ],
+        "responses": { "200": { "description": "Post", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Item" } } } }, "404": { "$ref": "#/components/responses/NotFound" } }
+      }
+    },
+    "/api/items/{partNumber}": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "Hämta full post via artikelnummer (Part Number)",
+        "parameters": [
+          {
+            "name": "partNumber",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Apple-artikelnummer kan innehålla snedstreck, t.ex. MC6C4KS/A. URL-koda snedstrecket som %2F eller använd query-endpointen nedan."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fullständig post från prislistan",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Item" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+  "/api/items/{partNumber}/price": {
+      "get": {
+        "tags": ["Items"],
+    "summary": "Hämta pris för artikelnummer",
+        "parameters": [
+          {
+            "name": "partNumber",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+      "description": "Apple-artikelnummer kan innehålla snedstreck, t.ex. MC6C4KS/A. URL-koda snedstrecket som %2F eller använd query-endpointen för pris nedan."
+          }
+        ],
+        "responses": {
+          "200": {
+      "description": "Prisuppgifter",
+      "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ItemPrice" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/items/lookup/by-part-number": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "Sök via query-parameter (hanterar snedstreck)",
+        "parameters": [
+          {
+            "name": "partNumber",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Artikelnummer (Part Number)",
+            "example": "MC6C4KS/A"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fullständig post från prislistan",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Item" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+    ,
+  "/api/items/lookup/price/by-part-number": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "Sök pris via query-parameter (hanterar snedstreck)",
+        "parameters": [
+          {
+            "name": "partNumber",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Artikelnummer (Part Number)",
+            "example": "MC6C4KS/A"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prisuppgifter",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ItemPrice" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ItemSummary": {
+        "type": "object",
+        "properties": {
+          "partNumber": { "type": "string", "example": "MC6C4KS/A", "description": "Artikelnummer (Part Number)" },
+          "description": { "type": "string", "description": "Beskrivning" },
+          "alpIncVat": { "type": "number", "example": 20995, "description": "Pris inkl. moms (ALP Inc VAT)" },
+          "alpExVat": { "type": "number", "example": 16610.86, "description": "Pris exkl. moms (ALP Ex VAT)" },
+          "currency": { "type": "string", "example": "SEK", "description": "Valuta" }
+        }
+      },
+      "Item": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Fullständig post som den finns i källdata (kan innehålla flera fält).",
+        "example": {
+          "Part Number": "MC6C4KS/A",
+          "Description": "iPhone 16 Pro 256GB Natural Titanium",
+          "ALP Inc VAT": 20995,
+          "ALP Ex VAT": 16796,
+          "Currency": "SEK"
+        }
+      },
+      "ItemPrice": {
+        "type": "object",
+        "properties": {
+          "partNumber": { "type": "string", "example": "MC6C4KS/A" },
+          "alpIncVat": { "type": "number", "example": 20995 },
+          "alpExVat": { "type": "number", "example": 16796 },
+          "currency": { "type": "string", "example": "SEK" }
+        }
+      },
+      "CategoryCount": {
+        "type": "object",
+        "properties": {
+          "category": { "type": "string", "example": "MacBook Air" },
+          "count": { "type": "integer", "example": 42 }
+        }
+      },
+      "PriceStats": {
+        "type": "object",
+        "properties": {
+          "scope": { "type": "string", "example": "MacBook Air" },
+          "incVat": { "type": "object", "properties": { "count": { "type": "integer" }, "min": { "type": "number" }, "max": { "type": "number" }, "avg": { "type": "number" } } },
+          "exVat": { "type": "object", "properties": { "count": { "type": "integer" }, "min": { "type": "number" }, "max": { "type": "number" }, "avg": { "type": "number" } } },
+          "currency": { "type": "string", "example": "SEK" }
+        }
+      },
+      "Price": {
+        "type": "object",
+        "properties": {
+          "partNumber": { "type": "string", "example": "MC6C4KS/A" },
+          "alpIncVat": { "type": "number", "example": 20995 },
+          "alpExVat": { "type": "number", "example": 16796 },
+          "currency": { "type": "string", "example": "SEK" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string", "example": "Not found" }
+        }
+      }
+    },
+    "responses": {
+      "NotFound": {
+        "description": "Posten hittades inte",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+        }
+      }
+    }
+  }
+}

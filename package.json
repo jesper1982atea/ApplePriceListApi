@@ -1,0 +1,21 @@
+{
+  "name": "apple-pricelist-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "REST API to search Apple price list by Part Number with Swagger docs",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "NODE_ENV=development node src/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "morgan": "^1.10.0",
+    "swagger-ui-express": "^5.0.1"
+  }
+}
